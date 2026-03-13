@@ -1,0 +1,147 @@
+/* --- Base Layout --- */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.App {
+  text-align: center;
+  width: 100%;
+}
+
+/* --- Main Game Stage --- */
+.game-world {
+  width: 95%;
+  max-width: 800px;
+  height: 250px;
+  border-bottom: 3px solid #535353; /* The ground line */
+  margin: 20px auto;
+  position: relative;
+  overflow: hidden;
+  background-color: #f7f7f7;
+  border-radius: 8px; /* Slightly rounded for a modern look */
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+/* --- The Player (Dino) --- */
+.dino {
+  width: 44px;
+  height: 47px;
+  position: absolute;
+  left: 50px;
+  bottom: 0;
+  background-image: url('/dino.svg');
+  background-size: contain;
+  background-repeat: no-repeat;
+  transition: bottom 0.1s ease-out;
+  z-index: 10;
+}
+
+/* --- Obstacles --- */
+.obstacle {
+  position: absolute;
+  bottom: 0;
+  background-size: contain;
+  background-repeat: no-repeat;
+  z-index: 5;
+}
+
+.cactus-short {
+  width: 25px;
+  height: 35px;
+  background-image: url('/cactus_short.svg');
+}
+
+.cactus-tall {
+  width: 35px;
+  height: 55px;
+  background-image: url('/cactus_tall.svg');
+}
+
+.birds {
+  width: 50px;
+  height: 30px;
+  background-image: url('/birds.svg');
+}
+
+/* --- UI Elements --- */
+.score-container {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #535353;
+}
+
+/* --- Ad & Game Over Overlay --- */
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  backdrop-filter: blur(4px);
+}
+
+.game-over-title {
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: 900;
+  font-size: 2.5rem;
+  color: #d32f2f;
+  margin: 0;
+  letter-spacing: 5px;
+}
+
+.revive-btn {
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  padding: 15px 30px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  border-radius: 50px; /* Pill shape */
+  cursor: pointer;
+  margin-top: 20px;
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.revive-btn:hover {
+  background-color: #45a049;
+  transform: translateY(-2px);
+}
+
+.revive-btn:active {
+  transform: translateY(0);
+}
+
+.restart-btn {
+  margin-top: 15px;
+  background: transparent;
+  border: 1px solid #535353;
+  color: #535353;
+  padding: 8px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+.restart-btn:hover {
+  opacity: 1;
+  background: #eee;
+}
