@@ -15,73 +15,102 @@ const GameContainer = () => {
   const [dinoY, setDinoY] = useState(0);
   const [isGameOver, setIsGameOver] = useState(false);
   const [score, setScore] = useState(0);
+  const [highScore, setHighScore] = useState(
+    parseInt(localStorage.getItem('dinoHighScore')) || 0
+  );
   const [gameSpeed, setGameSpeed] = useState(12);
 
-  // Obstacle State
-  const [obsX, setObsX] = useState(1000);
+  // Obstacle & Coin State
+  const [obsX, setObsX] = useState(1100);
   const [currentObstacle, setCurrentObstacle] = useState(OBSTACLE_TYPES[0]);
-
-  // COIN STATE
-  const [coinX, setCoinX] = useState(1500); // Coins start further back
+  const [coinX, setCoinX] = useState(1500);
   const [coinY, setCoinY] = useState(80);
   const [showCoin, setShowCoin] = useState(true);
+
+  // High Score Persistence
+  useEffect(() => {
+    if (score > highScore) {
+      setHighScore(score);
+      localStorage.setItem('dinoHighScore', score.toString());
+    }
+  }, [score, highScore]);
 
   const jump = useCallback(() => {
     if (dinoY === 0 && !isGameOver) {
       setDinoY(160);
+      // Gravity gets tighter as you score higher
       const jumpDuration = Math.max(380, 550 - (score / 10)); 
       setTimeout(() => setDinoY(0), jumpDuration);
     }
   }, [dinoY, isGameOver, score]);
 
+  // Input Handling (Keyboard + Mobile Touch)
   useEffect(() => {
-    const handleKey = (e) => (e.code === 'Space' || e.code === 'ArrowUp') && jump();
+    const handleKey = (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp') jump();
+    };
+
+    const handleTouch = (e) => {
+      // Don't jump if clicking a button (like Revive)
+      if (e.target.tagName !== 'BUTTON') {
+        if (e.cancelable) e.preventDefault();
+        jump();
+      }
+    };
+
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    window.addEventListener('touchstart', handleTouch, { passive: false });
+
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      window.removeEventListener('touchstart', handleTouch);
+    };
   }, [jump]);
 
   useEffect(() => {
     if (isGameOver) return;
 
     const gameLoop = setInterval(() => {
-      // 1. MOVE OBSTACLE
+      // Move Obstacle
       setObsX((x) => {
         if (x < -120) {
-          setScore(s => s + 1);
-          if (score > 0 && score % 10 === 0) setGameSpeed(v => v + 1);
+          setScore(s => {
+            const newScore = s + 1;
+            if (newScore % 10 === 0) setGameSpeed(v => Math.min(v + 1.2, 28));
+            return newScore;
+          });
           const nextIndex = Math.floor(Math.random() * OBSTACLE_TYPES.length);
           setCurrentObstacle(OBSTACLE_TYPES[nextIndex]);
-          return 1000;
+          return 1100 + Math.floor(Math.random() * 300);
         }
         return x - gameSpeed;
       });
 
-      // 2. MOVE COIN
+      // Move Coin
       setCoinX((x) => {
         if (x < -50) {
-          setShowCoin(true); // Respawn coin
-          setCoinY(Math.random() > 0.5 ? 80 : 150); // Random height
-          return 1200 + Math.random() * 1000; // Random distance
+          setShowCoin(true);
+          setCoinY(Math.random() > 0.5 ? 80 : 160);
+          return 1500 + Math.random() * 1200;
         }
         return x - gameSpeed;
       });
 
-      // COLLISION LOGIC
+      // Collision Math
       const dX = 80, dW = 45, dH = 55;
-
-      // Obstacle Collision (Game Over)
+      
+      // Obstacle hit
       if (dX < obsX + currentObstacle.width && dX + dW > obsX && 
           dinoY < currentObstacle.ySpawn + currentObstacle.height && dinoY + dH > currentObstacle.ySpawn) {
         setIsGameOver(true);
       }
 
-      // Coin Collision (Reward)
+      // Coin collect
       if (showCoin && dX < coinX + 35 && dX + dW > coinX && 
           dinoY < coinY + 35 && dinoY + dH > coinY) {
         setScore(s => s + 50);
-        setShowCoin(false); // Coin disappears when collected
+        setShowCoin(false);
       }
-
     }, 20);
 
     return () => clearInterval(gameLoop);
@@ -89,7 +118,10 @@ const GameContainer = () => {
 
   return (
     <div className="game-world">
-      <div className="score-container">SCORE: {score}</div>
+      <div className="score-container">
+        <span style={{ fontSize: '1rem', opacity: 0.5, marginRight: '10px' }}>HI {highScore}</span>
+        {score}
+      </div>
       
       <Dino yPos={dinoY} />
       <Obstacle xPos={obsX} type={currentObstacle} />
@@ -101,10 +133,12 @@ const GameContainer = () => {
       {isGameOver && (
         <AdOverlay 
           score={score} 
+          highScore={highScore}
           onRevive={() => {
             setIsGameOver(false);
-            setObsX(1000);
-            setCoinX(1500);
+            setObsX(1100);
+            setCoinX(1800);
+            setGameSpeed(v => Math.max(v - 2, 12));
           }} 
         />
       )}

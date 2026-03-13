@@ -1,32 +1,36 @@
-/* --- Base Layout --- */
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #d1d1d1;
+  font-family: 'Arial', sans-serif;
+  background-color: #e0e0e0;
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
+  overflow: hidden; /* Prevent body scroll on mobile */
 }
 
-.App { text-align: center; width: 100%; }
+.App { width: 100%; text-align: center; }
 
-/* --- Expanded Game Stage --- */
 .game-world {
-  width: 90vw;
-  max-width: 1000px;
+  width: 95vw;
+  max-width: 800px;
   height: 400px;
-  border-bottom: 4px solid #535353;
-  margin: 20px auto;
+  background-color: #f7f7f7;
+  border-bottom: 3px solid #535353;
+  margin: 10px auto;
   position: relative;
   overflow: hidden;
-  background-color: #f7f7f7;
-  border-radius: 12px;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  
+  /* Mobile Fixes */
+  touch-action: none; 
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
 
-/* Moving Ground Effect */
+/* Moving Ground Line */
 .game-world::after {
   content: "";
   position: absolute;
@@ -34,30 +38,38 @@ body {
   left: 0;
   width: 200%;
   height: 2px;
-  background: repeating-linear-gradient(90deg, #535353, #535353 15px, transparent 15px, transparent 30px);
-  animation: moveGround 0.8s linear infinite;
+  background: repeating-linear-gradient(90deg, #535353, #535353 20px, transparent 20px, transparent 40px);
+  animation: moveGround 0.5s linear infinite;
 }
 
 @keyframes moveGround {
   from { transform: translateX(0); }
-  to { transform: translateX(-60px); }
+  to { transform: translateX(-40px); }
 }
 
-/* --- The Player (Dino) --- */
+.score-container {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-family: 'Courier New', monospace;
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #535353;
+  z-index: 20;
+}
+
+/* Game Entities */
 .dino {
-  width: 60px;
-  height: 64px;
+  width: 50px;
+  height: 50px;
   position: absolute;
   left: 80px;
-  bottom: 0;
   background-image: url('/dino.svg');
   background-size: contain;
   background-repeat: no-repeat;
-  transition: bottom 0.1s ease-out;
   z-index: 10;
 }
 
-/* --- Obstacles --- */
 .obstacle {
   position: absolute;
   background-size: contain;
@@ -66,91 +78,10 @@ body {
 }
 
 .cactus-short { width: 40px; height: 60px; background-image: url('/cactus_short.svg'); }
-.cactus-tall { width: 55px; height: 90px; background-image: url('/cactus_tall.svg'); }
-.cactus-double { width: 75px; height: 65px; background-image: url('/cactus_double.svg'); }
-.cactus-triple { width: 100px; height: 75px; background-image: url('/cactus_triple.svg'); }
-.birds { width: 75px; height: 45px; background-image: url('/birds.svg'); }
-
-/* --- UI Elements --- */
-.score-container {
-  position: absolute;
-  top: 20px;
-  right: 30px;
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 2.2rem;
-  font-weight: bold;
-  color: #535353;
-}
-
-.speed-tag {
-  position: absolute;
-  top: 15px;
-  left: 20px;
-  font-size: 0.9rem;
-  color: #999;
-}
-
-/* --- Revive Overlay --- */
-.overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.4);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 100;
-  backdrop-filter: blur(3px);
-}
-
-.modal-content {
-  background: white;
-  padding: 40px;
-  border-radius: 24px;
-  text-align: center;
-  width: 360px;
-  box-shadow: 0 15px 40px rgba(0,0,0,0.4);
-}
-
-.game-over-title {
-  font-family: 'Courier New', Courier, monospace;
-  font-weight: 900;
-  font-size: 2.2rem;
-  color: #d32f2f;
-  margin: 0 0 10px 0;
-}
-
-.revive-btn {
-  background-color: #4CAF50;
-  color: white;
-  border: none;
-  padding: 20px;
-  font-size: 1.2rem;
-  font-weight: bold;
-  border-radius: 16px;
-  cursor: pointer;
-  width: 100%;
-  margin-top: 20px;
-  box-shadow: 0 6px 0px #2e7d32;
-  transition: all 0.1s;
-}
-
-.revive-btn:active {
-  transform: translateY(3px);
-  box-shadow: 0 3px 0px #2e7d32;
-}
-
-.restart-btn {
-  margin-top: 20px;
-  background: none;
-  border: none;
-  color: #888;
-  text-decoration: underline;
-  cursor: pointer;
-  font-size: 1rem;
-}
+.cactus-tall { width: 50px; height: 85px; background-image: url('/cactus_tall.svg'); }
+.cactus-double { width: 70px; height: 65px; background-image: url('/cactus_double.svg'); }
+.cactus-triple { width: 95px; height: 70px; background-image: url('/cactus_triple.svg'); }
+.birds { width: 60px; height: 40px; background-image: url('/birds.svg'); }
 
 .coin {
   width: 35px;
@@ -158,12 +89,52 @@ body {
   position: absolute;
   background-image: url('/coin.svg');
   background-size: contain;
-  background-repeat: no-repeat;
   z-index: 8;
-  animation: coinFloat 1s ease-in-out infinite;
+  animation: float 1s ease-in-out infinite;
 }
 
-@keyframes coinFloat {
+@keyframes float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
+}
+
+/* UI Overlays */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  backdrop-filter: blur(2px);
+}
+
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  width: 80%;
+  max-width: 300px;
+}
+
+.revive-btn {
+  width: 100%;
+  padding: 15px;
+  background: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 1.1rem;
+  margin: 15px 0;
+  cursor: pointer;
+}
+
+.restart-btn {
+  background: none;
+  border: none;
+  color: #999;
+  text-decoration: underline;
+  cursor: pointer;
 }
