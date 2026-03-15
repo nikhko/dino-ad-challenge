@@ -1,140 +1,116 @@
 body {
   margin: 0;
-  padding: 0;
-  font-family: 'Arial', sans-serif;
-  background-color: #e0e0e0;
+  background-color: #202124; /* Darker theme feels more modern */
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  overflow: hidden; /* Prevent body scroll on mobile */
+  font-family: 'Courier New', Courier, monospace;
 }
-
-.App { width: 100%; text-align: center; }
 
 .game-world {
-  width: 95vw;
+  width: 98vw;
   max-width: 800px;
-  height: 400px;
+  height: 320px; /* Better for mobile aspect ratios */
   background-color: #f7f7f7;
-  border-bottom: 3px solid #535353;
-  margin: 10px auto;
   position: relative;
   overflow: hidden;
-  border-radius: 8px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  border-radius: 12px;
+  border-bottom: 4px solid #535353;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.3);
   
-  /* Mobile Fixes */
-  touch-action: none; 
-  -webkit-tap-highlight-color: transparent;
+  /* Performance Optimization */
+  touch-action: none;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  contain: layout paint; 
 }
 
-/* Moving Ground Line */
-.game-world::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 200%;
-  height: 2px;
-  background: repeating-linear-gradient(90deg, #535353, #535353 20px, transparent 20px, transparent 40px);
-  animation: moveGround 0.5s linear infinite;
-}
-
-@keyframes moveGround {
-  from { transform: translateX(0); }
-  to { transform: translateX(-40px); }
-}
-
+/* Score HUD */
 .score-container {
   position: absolute;
   top: 15px;
   right: 20px;
-  font-family: 'Courier New', monospace;
-  font-size: 1.8rem;
-  font-weight: bold;
-  color: #535353;
+  display: flex;
+  gap: 15px;
   z-index: 20;
 }
 
-/* Game Entities */
-.dino {
-  width: 50px;
-  height: 50px;
+.hi-score { color: #757575; font-size: 1rem; }
+.current-score { color: #535353; font-size: 1.4rem; font-weight: bold; }
+
+/* GPU Accelerated Entities */
+.dino, .obstacle, .coin {
   position: absolute;
-  left: 80px;
-  background-image: url('/dino.svg');
+  transform: translateZ(0); /* Force GPU */
+  will-change: transform;
   background-size: contain;
   background-repeat: no-repeat;
+}
+
+.dino {
+  width: 55px;
+  height: 55px;
+  left: 80px;
+  background-image: url('/dino.svg');
   z-index: 10;
 }
 
-.obstacle {
-  position: absolute;
-  background-size: contain;
-  background-repeat: no-repeat;
-  z-index: 5;
-}
-
+.obstacle { z-index: 5; }
 .cactus-short { width: 40px; height: 60px; background-image: url('/cactus_short.svg'); }
 .cactus-tall { width: 50px; height: 85px; background-image: url('/cactus_tall.svg'); }
 .cactus-double { width: 70px; height: 65px; background-image: url('/cactus_double.svg'); }
 .cactus-triple { width: 95px; height: 70px; background-image: url('/cactus_triple.svg'); }
-.birds { width: 60px; height: 40px; background-image: url('/birds.svg'); }
+.birds { width: 65px; height: 45px; background-image: url('/birds.svg'); }
 
 .coin {
   width: 35px;
   height: 35px;
-  position: absolute;
   background-image: url('/coin.svg');
-  background-size: contain;
-  z-index: 8;
-  animation: float 1s ease-in-out infinite;
+  animation: coinRotate 1.5s infinite linear;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+@keyframes coinRotate {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
 }
 
-/* UI Overlays */
+/* Mobile Friendly Overlay */
 .overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0,0,0,0.5);
+  background: rgba(0,0,0,0.7);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 100;
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(4px);
 }
 
 .modal-content {
   background: white;
-  padding: 30px;
+  padding: 25px;
   border-radius: 20px;
-  width: 80%;
-  max-width: 300px;
+  width: 85%;
+  max-width: 320px;
+  text-align: center;
 }
 
 .revive-btn {
   width: 100%;
-  padding: 15px;
+  padding: 18px;
   background: #4CAF50;
   color: white;
   border: none;
   border-radius: 12px;
   font-weight: bold;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   margin: 15px 0;
   cursor: pointer;
+  box-shadow: 0 4px 0 #388E3C;
 }
 
-.restart-btn {
-  background: none;
-  border: none;
-  color: #999;
-  text-decoration: underline;
-  cursor: pointer;
+.revive-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #388E3C;
 }

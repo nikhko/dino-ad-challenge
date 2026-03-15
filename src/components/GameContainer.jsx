@@ -20,14 +20,14 @@ const GameContainer = () => {
   );
   const [gameSpeed, setGameSpeed] = useState(12);
 
-  // Obstacle & Coin State
+  // Entities State
   const [obsX, setObsX] = useState(1100);
   const [currentObstacle, setCurrentObstacle] = useState(OBSTACLE_TYPES[0]);
   const [coinX, setCoinX] = useState(1500);
   const [coinY, setCoinY] = useState(80);
   const [showCoin, setShowCoin] = useState(true);
 
-  // High Score Persistence
+  // Sync High Score
   useEffect(() => {
     if (score > highScore) {
       setHighScore(score);
@@ -37,21 +37,19 @@ const GameContainer = () => {
 
   const jump = useCallback(() => {
     if (dinoY === 0 && !isGameOver) {
-      setDinoY(160);
-      // Gravity gets tighter as you score higher
-      const jumpDuration = Math.max(380, 550 - (score / 10)); 
+      setDinoY(150); // Slightly lower jump for better mobile control
+      const jumpDuration = Math.max(350, 500 - (score / 15)); 
       setTimeout(() => setDinoY(0), jumpDuration);
     }
   }, [dinoY, isGameOver, score]);
 
-  // Input Handling (Keyboard + Mobile Touch)
+  // Optimized Inputs
   useEffect(() => {
     const handleKey = (e) => {
       if (e.code === 'Space' || e.code === 'ArrowUp') jump();
     };
 
     const handleTouch = (e) => {
-      // Don't jump if clicking a button (like Revive)
       if (e.target.tagName !== 'BUTTON') {
         if (e.cancelable) e.preventDefault();
         jump();
@@ -67,45 +65,43 @@ const GameContainer = () => {
     };
   }, [jump]);
 
+  // Main Game Loop
   useEffect(() => {
     if (isGameOver) return;
 
     const gameLoop = setInterval(() => {
-      // Move Obstacle
+      // Move Obstacle (Math.floor helps performance)
       setObsX((x) => {
         if (x < -120) {
           setScore(s => {
             const newScore = s + 1;
-            if (newScore % 10 === 0) setGameSpeed(v => Math.min(v + 1.2, 28));
+            if (newScore % 10 === 0) setGameSpeed(v => Math.min(v + 1, 25));
             return newScore;
           });
-          const nextIndex = Math.floor(Math.random() * OBSTACLE_TYPES.length);
-          setCurrentObstacle(OBSTACLE_TYPES[nextIndex]);
-          return 1100 + Math.floor(Math.random() * 300);
+          setCurrentObstacle(OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)]);
+          return 1100;
         }
-        return x - gameSpeed;
+        return Math.floor(x - gameSpeed);
       });
 
       // Move Coin
       setCoinX((x) => {
         if (x < -50) {
           setShowCoin(true);
-          setCoinY(Math.random() > 0.5 ? 80 : 160);
-          return 1500 + Math.random() * 1200;
+          setCoinY(Math.random() > 0.5 ? 70 : 150);
+          return 1500 + Math.floor(Math.random() * 800);
         }
-        return x - gameSpeed;
+        return Math.floor(x - gameSpeed);
       });
 
-      // Collision Math
-      const dX = 80, dW = 45, dH = 55;
+      // Simple AABB Collision Detection
+      const dX = 80, dW = 40, dH = 50;
       
-      // Obstacle hit
       if (dX < obsX + currentObstacle.width && dX + dW > obsX && 
           dinoY < currentObstacle.ySpawn + currentObstacle.height && dinoY + dH > currentObstacle.ySpawn) {
         setIsGameOver(true);
       }
 
-      // Coin collect
       if (showCoin && dX < coinX + 35 && dX + dW > coinX && 
           dinoY < coinY + 35 && dinoY + dH > coinY) {
         setScore(s => s + 50);
@@ -114,13 +110,13 @@ const GameContainer = () => {
     }, 20);
 
     return () => clearInterval(gameLoop);
-  }, [obsX, coinX, dinoY, isGameOver, gameSpeed, currentObstacle, showCoin, score]);
+  }, [obsX, coinX, dinoY, isGameOver, gameSpeed, currentObstacle, showCoin]);
 
   return (
     <div className="game-world">
       <div className="score-container">
-        <span style={{ fontSize: '1rem', opacity: 0.5, marginRight: '10px' }}>HI {highScore}</span>
-        {score}
+        <span className="hi-score">HI {highScore}</span>
+        <span className="current-score">{score}</span>
       </div>
       
       <Dino yPos={dinoY} />
